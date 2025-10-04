@@ -1,0 +1,473 @@
+"use client"
+
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import GuestLayout from "@/layouts/guest-layout"
+import { Head, Link } from "@inertiajs/react"
+import { motion } from "framer-motion"
+import { ChevronDown, ChevronRight, Newspaper, Users } from "lucide-react"
+import { useEffect, useRef } from "react"
+
+// Global CSS that would normally go in your globals.css
+const globalStyles = `
+  .gradient-text {
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    background-image: linear-gradient(to right, #e11d48, #be123c);
+  }
+  
+  .glass-effect {
+    backdrop-filter: blur(12px);
+    background-color: rgba(255, 255, 255, 0.7);
+  }
+  
+  .hover-lift {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  
+  .hover-lift:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 25px -5px rgba(225, 29, 72, 0.1), 0 8px 10px -6px rgba(225, 29, 72, 0.1);
+  }
+  
+  @media (prefers-color-scheme: dark) {
+    .glass-effect {
+      background-color: rgba(0, 0, 0, 0.3);
+    }
+  }
+`
+
+// Add this after the imports
+const styles = {
+  gradientText: "bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-blue-800",
+  glassEffect: "backdrop-blur-md bg-white/70 dark:bg-black/30",
+  hoverLift: "transition-transform duration-300 hover:-translate-y-2",
+  heroText: "text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]",
+  glassCard: "backdrop-blur-md bg-white/70 border border-white/20 shadow-xl",
+}
+
+interface Prodi {
+  data: {
+    id: number
+    nama_prodi: string
+    nama_ketua: string
+    foto_ketua: string | null
+    foto_prodi: string | null
+    visi: string
+    misi: string
+  }
+}
+
+interface Dosen {
+  id: number
+  nama: string
+  bidang_keilmuwan: string
+  nidn: string
+  nohp: string
+  foto: string | null
+}
+
+interface Berita {
+  id: number
+  judul: string
+  deskripsi: string
+  gambar: string | null
+  created_at: string
+}
+
+interface MataKuliah {
+  id: number
+  kode: string
+  nama_matakuliah: string
+}
+
+interface Tujuan {
+  id: number
+  deskripsi: string
+  urutan: number
+  is_active: boolean
+}
+
+interface ProfilLulusan {
+  id: number
+  judul: string
+  deskripsi: string
+  gambar: string | null
+  gambar_url: string | null
+  urutan: number
+  is_active: boolean
+}
+
+interface Props {
+  prodi: any
+  berita: Berita[]
+  mataKuliah: MataKuliah[]
+  tujuan: Tujuan[]
+  profilLulusan: ProfilLulusan[]
+}
+
+export default function Landing({ prodi, berita, profilLulusan, tujuan }: Props) {
+  const heroRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollPosition = window.scrollY
+      if (heroRef.current) {
+        heroRef.current.style.backgroundPositionY = `${scrollPosition * 0.5}px`
+      }
+    }
+
+    window.addEventListener("scroll", handleScroll)
+    return () => window.removeEventListener("scroll", handleScroll)
+  }, [])
+
+  useEffect(() => {
+    // Add the global styles
+    const styleElement = document.createElement("style")
+    styleElement.innerHTML = globalStyles
+    document.head.appendChild(styleElement)
+
+    return () => {
+      document.head.removeChild(styleElement)
+    }
+  }, [])
+
+  // Filter active items and sort by urutan
+  const activeTujuan = tujuan?.filter((item) => item.is_active)?.sort((a, b) => a.urutan - b.urutan) || []
+  const activeProfilLulusan = profilLulusan?.filter((item) => item.is_active)?.sort((a, b) => a.urutan - b.urutan) || []
+
+  return (
+    <GuestLayout>
+      <Head title={prodi?.data?.nama_prodi} />
+
+      {/* Hero Section */}
+      <section
+        ref={heroRef}
+        className="relative h-screen bg-cover bg-fixed bg-center"
+        style={{
+          backgroundImage: prodi?.data?.foto_prodi
+            ? `url(${prodi?.data?.foto_prodi})`
+            : "url('/placeholder.svg?height=1080&width=1920')",
+        }}
+      >
+        <div className="absolute inset-0 z-10 bg-blue-500" />
+        <div className="absolute inset-0 z-20 container mx-auto flex flex-col justify-center px-4 text-white sm:px-6 lg:px-8">
+          <motion.h1
+            className="max-w-4xl text-4xl font-bold tracking-tight text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)] sm:text-5xl md:text-6xl"
+            initial={{ opacity: 0, y: -50 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+          >
+            {prodi?.data?.nama_prodi}
+          </motion.h1>
+          <motion.p
+            className="mt-6 inline-block max-w-xl rounded-lg bg-black/20 p-4 text-lg text-white/90 drop-shadow-md backdrop-blur-sm"
+            initial={{ opacity: 0, y: 50 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+          >
+            Membentuk generasi unggul dengan pendidikan berkualitas dan inovasi berkelanjutan.
+          </motion.p>
+          <motion.div
+            className="mt-8 flex flex-wrap gap-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.6 }}
+          >
+            <Button
+              size="lg"
+              className={`${styles.hoverLift} bg-blue-600 text-white shadow-lg hover:bg-blue-700`}
+              asChild
+            >
+              <Link href="#about">
+                Pelajari Lebih Lanjut
+                <ChevronRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          </motion.div>
+        </div>
+        <div className="absolute right-0 bottom-0 left-0 z-10 h-24 bg-gradient-to-t from-black/50 to-transparent"></div>
+        <motion.div
+          className="absolute bottom-10 left-1/2 z-20 -translate-x-1/2 transform"
+          initial={{ opacity: 0, y: 50 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.8, repeat: Number.POSITIVE_INFINITY, repeatType: "reverse" }}
+        >
+          <ChevronDown className="h-8 w-8 text-white drop-shadow-lg" />
+        </motion.div>
+      </section>
+
+      {/* About Section */}
+      <section id="about" className="bg-gradient-to-b from-white to-gray-50 py-16">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid items-center gap-12 md:grid-cols-2">
+            <motion.div
+              initial={{ opacity: 0, x: -50 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8 }}
+              viewport={{ once: true }}
+            >
+              <h2 className="mb-6 text-3xl font-bold tracking-tight text-blue-700">Tentang Program Studi</h2>
+              <div className="space-y-4">
+                <Tabs defaultValue="visi" className="w-full">
+                  <TabsList className="grid w-full grid-cols-3">
+                    <TabsTrigger value="visi">Visi</TabsTrigger>
+                    <TabsTrigger value="misi">Misi</TabsTrigger>
+                    <TabsTrigger value="tujuan">Tujuan</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="visi" className="mt-4 text-lg">
+                    {prodi?.data?.visi}
+                  </TabsContent>
+                  <TabsContent value="misi" className="mt-4 text-lg">
+                    <div dangerouslySetInnerHTML={{ __html: prodi?.data?.misi.replace(/\n/g, "<br/>") }} />
+                  </TabsContent>
+                  <TabsContent value="tujuan" className="mt-4 text-lg">
+                    <div className="space-y-4">
+                      {activeTujuan.length > 0 ? (
+                        activeTujuan.map((item, index) => (
+                          <div key={item.id} className="flex items-start gap-3">
+                            <div className="flex-shrink-0 w-2 h-2 bg-blue-600 rounded-full mt-2"></div>
+                            <p>{item.deskripsi}</p>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="text-center py-8">
+                          <p className="text-muted-foreground">Belum ada tujuan yang tersedia.</p>
+                        </div>
+                      )}
+                    </div>
+                  </TabsContent>
+                </Tabs>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-4">
+                <Button variant="outline" asChild className={styles.hoverLift}>
+                  <Link href="/visi-misi">
+                    Lihat Detail Visi, Misi & Tujuan
+                    <ChevronRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button
+                  variant="outline"
+                  asChild
+                  className={`${styles.hoverLift} border-green-600 text-green-600 hover:bg-green-50`}
+                >
+                  <a
+                    href="https://site.unitama.ac.id/wp-content/uploads/2024/08/sk-akreditasi-s1-teknologi-informasi-2024-2029.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    download
+                  >
+                    <svg className="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      />
+                    </svg>
+                    Unduh SK Akreditasi
+                  </a>
+                </Button>
+              </div>
+            </motion.div>
+            <motion.div
+              className="relative"
+              initial={{ opacity: 0, x: 50 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8 }}
+              viewport={{ once: true }}
+            >
+              <div className="absolute -inset-4 -z-10 rounded-xl bg-gradient-to-r from-blue-600 to-blue-800 opacity-20 blur-xl" />
+              <div className={`${styles.glassEffect} flex flex-col gap-6 rounded-xl p-8 shadow-lg`}>
+                <div className="flex items-center gap-4">
+                  {prodi?.data?.foto_ketua ? (
+                    <img
+                      src={prodi?.data?.foto_ketua || "/placeholder.svg"}
+                      alt={prodi?.data?.nama_ketua}
+                      className="h-24 w-24 rounded-full border-4 border-white object-cover shadow-lg"
+                    />
+                  ) : (
+                    <div className="flex h-24 w-24 items-center justify-center rounded-full bg-blue-100">
+                      <Users className="h-12 w-12 text-blue-600" />
+                    </div>
+                  )}
+                  <div>
+                    <h3 className="text-xl font-semibold">{prodi?.data?.nama_ketua}</h3>
+                    <p className="text-muted-foreground">Ketua Program Studi</p>
+                  </div>
+                </div>
+                <p className="text-lg italic">
+                  "{prodi.data?.quoute}"
+                </p>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Graduate Profile Section */}
+      <section className="bg-white py-16">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.h2
+            className={`${styles.gradientText} mb-12 text-center text-3xl font-bold tracking-tight`}
+            initial={{ opacity: 0, y: -20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            viewport={{ once: true }}
+          >
+            Profil Lulusan
+          </motion.h2>
+
+          {activeProfilLulusan.length > 0 ? (
+            <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+              {activeProfilLulusan.map((profile, index) => (
+                <motion.div
+                  key={profile.id}
+                  initial={{ opacity: 0, y: 50 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  viewport={{ once: true }}
+                >
+                  <Card className={`${styles.hoverLift} h-full overflow-hidden`}>
+                    <div className="aspect-[4/3] w-full bg-blue-50">
+                      {profile.gambar_url ? (
+                        <img
+                          src={profile.gambar_url || "/placeholder.svg"}
+                          alt={profile.judul}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center">
+                          <Users className="h-16 w-16 text-blue-300" />
+                        </div>
+                      )}
+                    </div>
+                    <CardContent className="p-6">
+                      <h3 className="mb-4 text-xl font-semibold text-blue-700 tracking-tight">{profile.judul}</h3>
+                      <p className="text-gray-600 leading-relaxed">{profile.deskripsi}</p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-12">
+              <div className="flex justify-center mb-4">
+                <Users className="h-16 w-16 text-blue-300" />
+              </div>
+              <h3 className="text-xl font-semibold text-gray-600 mb-2">Belum Ada Profil Lulusan</h3>
+              <p className="text-muted-foreground">Profil lulusan akan segera ditambahkan.</p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Latest News */}
+      <section className="bg-blue-50/50 py-16">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className={`${styles.gradientText} mb-8 text-center text-3xl font-bold tracking-tight`}>
+            Berita Terbaru
+          </h2>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {berita.slice(0, 3).map((berita, index) => (
+              <motion.div
+                key={berita.id}
+                initial={{ opacity: 0, y: 50 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+                viewport={{ once: true }}
+              >
+                <Card className={`${styles.hoverLift} h-full overflow-hidden`}>
+                  <div className="aspect-video w-full bg-blue-50">
+                    {berita.gambar ? (
+                      <img
+                        src={`/storage/${berita.gambar}`}
+                        alt={berita.judul}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center">
+                        <Newspaper className="h-16 w-16 text-blue-300" />
+                      </div>
+                    )}
+                  </div>
+                  <CardContent className="flex h-full flex-col p-6">
+                    <div className="text-muted-foreground mb-2 text-sm">
+                      {new Date(berita.created_at).toLocaleDateString("id-ID", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      })}
+                    </div>
+                    <h3 className="mb-2 line-clamp-2 text-xl font-semibold">{berita.judul}</h3>
+                    <p className="mt-2 line-clamp-3 flex-grow">{berita.deskripsi}</p>
+                    <Button variant="link" className="mt-4 px-0 text-blue-600" asChild>
+                      <Link href={`/berita/${berita.id}`}>Baca Selengkapnya</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+          <div className="mt-8 text-center">
+            <Button variant="outline" asChild className={styles.hoverLift}>
+              <Link href="/berita">Lihat Semua Berita</Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="relative overflow-hidden py-20 text-white">
+        <div className="absolute inset-0 z-0 bg-gradient-to-r from-blue-800 to-blue-600"></div>
+        <div
+          className="absolute inset-0 z-0 opacity-20"
+          style={{
+            backgroundImage: `url('/placeholder.svg?height=500&width=1920')`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            mixBlendMode: "overlay",
+          }}
+        ></div>
+        <div className="relative z-10 container mx-auto px-4 text-center sm:px-6 lg:px-8">
+          <motion.h2
+            className="mb-4 text-3xl font-bold tracking-tight drop-shadow-md"
+            initial={{ opacity: 0, y: -20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            viewport={{ once: true }}
+          >
+            Bergabunglah dengan Program Studi Kami
+          </motion.h2>
+          <motion.p
+            className="mx-auto mb-8 max-w-2xl text-lg text-white/90"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            viewport={{ once: true }}
+          >
+            Mulai perjalanan akademik Anda bersama kami dan raih masa depan yang cerah dengan pendidikan berkualitas.
+          </motion.p>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.4 }}
+            viewport={{ once: true }}
+          >
+            <Button
+              size="lg"
+              className={`${styles.hoverLift} bg-white px-8 text-blue-600 shadow-lg hover:bg-white/90`}
+              asChild
+            >
+              <a href="https://pmb.unitama.ac.id/" target="_blank" rel="noreferrer">
+                Daftar Sekarang
+              </a>
+            </Button>
+          </motion.div>
+        </div>
+      </section>
+    </GuestLayout>
+  )
+}
